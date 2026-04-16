@@ -129,8 +129,78 @@ int object_write(ObjectType type, const void *data, size_t len, ObjectID *id_out
         return 0;
     }
 
+    if (mkdir(OBJECTS_DIR, 0755) != 0 && errno != EEXIST) {
+        free(object);
+        return -1;
+    }
+
+    char path[512];
+    object_path(id_out, path, sizeof(path));
+
+    char slash = '\0';
+    char *filename = strrchr(path, '/');
+    if (!filename) {
+        free(object);
+        return -1;
+    }
+    slash = *filename;
+    *filename = '\0';
+    if (mkdir(path, 0755) != 0 && errno != EEXIST) {
+        *filename = slash;
+        free(object);
+        return -1;
+    }
+    *filename = slash;
+
+    char dir_path[512];
+    snprintf(dir_path, sizeof(dir_path), "%.*s", (int)(filename - path), path);
+
+    char tmp_path[576];
+    snprintf(tmp_path, sizeof(tmp_path), "%s.tmp.%ld", path, (long)getpid());
+
+    int fd = open(tmp_path, O_CREAT | O_WRONLY | O_TRUNC | O_BINARY, 0644);
+    if (fd < 0) {
+        free(object);
+        return -1;
+    }
+
+    size_t written_total = 0;
+    while (written_total < object_len) {
+        ssize_t written = write(fd, object + written_total, object_len - written_total);
+        if (written < 0) {
+            close(fd);
+            unlink(tmp_path);
+            free(object);
+            return -1;
+        }
+        written_total += (size_t)written;
+    }
+
+    int rc = 0;
+    if (fsync(fd) != 0) rc = -1;
+    if (close(fd) != 0) rc = -1;
+
+    if (rc == 0) {
+        if (rename(tmp_path, path) != 0) {
+            if (object_exists(id_out)) {
+                unlink(tmp_path);
+            } else {
+                rc = -1;
+                unlink(tmp_path);
+            }
+        }
+    } else {
+        unlink(tmp_path);
+    }
+
+    int dir_fd = open(dir_path, O_RDONLY);
+    if (dir_fd >= 0) {
+        fsync(dir_fd);
+        close(dir_fd);
+    }
+
     free(object);
-    return -1;
+    return rc;
 }
 
 // Read an object from the store.
