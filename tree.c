@@ -95,6 +95,46 @@ static int tree_find_entry(const Tree *tree, const char *name) {
     return -1;
 }
 
+static int load_index_snapshot(Index *index) {
+    if (!index) return -1;
+
+    index->count = 0;
+    FILE *f = fopen(INDEX_FILE, "r");
+    if (!f) return (errno == ENOENT) ? 0 : -1;
+
+    char line[2048];
+    while (fgets(line, sizeof(line), f)) {
+        if (index->count >= MAX_INDEX_ENTRIES) {
+            fclose(f);
+            return -1;
+        }
+
+        unsigned int mode = 0;
+        char hex[HASH_HEX_SIZE + 1];
+        uint64_t mtime = 0;
+        unsigned int size = 0;
+        char path[512];
+
+        if (sscanf(line, "%o %64s %" SCNu64 " %u %511[^\r\n]", &mode, hex, &mtime, &size, path) != 5) {
+            fclose(f);
+            return -1;
+        }
+
+        IndexEntry *entry = &index->entries[index->count++];
+        entry->mode = (uint32_t)mode;
+        if (hex_to_hash(hex, &entry->hash) != 0) {
+            fclose(f);
+            return -1;
+        }
+        entry->mtime_sec = mtime;
+        entry->size = (uint32_t)size;
+        snprintf(entry->path, sizeof(entry->path), "%s", path);
+    }
+
+    fclose(f);
+    return 0;
+}
+
 // Serialize a Tree struct into binary format for storage.
 // Caller must free(*data_out).
 // Returns 0 on success, -1 on error.
