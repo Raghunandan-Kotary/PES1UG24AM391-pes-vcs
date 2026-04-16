@@ -1,0 +1,79 @@
+=== PES-VCS Integration Test ===
+
+--- Repository Initialization ---
+Initialized empty PES repository in .pes/
+PASS: .pes/objects exists
+PASS: .pes/refs/heads exists
+PASS: .pes/HEAD exists
+
+--- Staging Files ---
+Status after add:
+Staged changes:
+  staged:     file.txt
+  staged:     hello.txt
+
+Unstaged changes:
+  (nothing to show)
+
+Untracked files:
+  (nothing to show)
+
+
+--- First Commit ---
+Committed: f67d6dc13215... Initial commit
+
+Log after first commit:
+commit f67d6dc13215e7a249b93bb0a3a931c7ce5321d712c83477b8f4502e0187bdbf
+Author: Raghunandan Kotary <PES1UG24AM391>
+Date:   1776362136
+
+    Initial commit
+
+
+--- Second Commit ---
+Committed: 6a36a53d842b... Update file.txt
+
+--- Third Commit ---
+Committed: cf33019b12c2... Add farewell
+
+--- Full History ---
+commit cf33019b12c242529bbb99421f698c5f16864c979cb68d05f57dd41f7b34e175
+Author: Raghunandan Kotary <PES1UG24AM391>
+Date:   1776362136
+
+    Add farewell
+
+commit 6a36a53d842b17e963f62b3d65b15c5249e525dce65e33368537cac746f6d109
+Author: Raghunandan Kotary <PES1UG24AM391>
+Date:   1776362136
+
+    Update file.txt
+
+commit f67d6dc13215e7a249b93bb0a3a931c7ce5321d712c83477b8f4502e0187bdbf
+Author: Raghunandan Kotary <PES1UG24AM391>
+Date:   1776362136
+
+    Initial commit
+
+
+--- Reference Chain ---
+HEAD:
+ref: refs/heads/main
+refs/heads/main:
+cf33019b12c242529bbb99421f698c5f16864c979cb68d05f57dd41f7b34e175
+
+--- Object Store ---
+Objects created:
+10
+.pes/objects/0b/d69098bd9b9cc5934a610ab65da429b525361147faa7b5b922919e9a23143d
+.pes/objects/10/1f28a12274233d119fd3c8d7c7216054ddb5605f3bae21c6fb6ee3c4c7cbfa
+.pes/objects/58/a67ed1c161a4e89a110968310fe31e39920ef68d4c7c7e0d6695797533f50d
+.pes/objects/6a/36a53d842b17e963f62b3d65b15c5249e525dce65e33368537cac746f6d109
+.pes/objects/ab/5824a9ec1ef505b5480b3e37cd50d9c80be55012cabe0ca572dbf959788299
+.pes/objects/b1/7b838c5951aa88c09635c5895ef7e08f7fa1974d901ce282f30e08de0ccd92
+.pes/objects/cf/33019b12c242529bbb99421f698c5f16864c979cb68d05f57dd41f7b34e175
+.pes/objects/d0/7733c25d2d137b7574be8c5542b562bf48bafeaa3829f61f75b8d10d5350f9
+.pes/objects/db/07a1451ca9544dbf66d769b505377d765efae7adc6b97b75cc9d2b3b3da6ff
+.pes/objects/f6/7d6dc13215e7a249b93bb0a3a931c7ce5321d712c83477b8f4502e0187bdbf
+
+=== All integration tests completed ===

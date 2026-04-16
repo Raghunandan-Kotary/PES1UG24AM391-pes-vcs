@@ -1,0 +1,11 @@
+Initialized empty PES repository in .pes/
+Staged changes:
+  staged:     file1.txt
+  staged:     file2.txt
+
+Unstaged changes:
+  (nothing to show)
+
+Untracked files:
+  (nothing to show)
+
