@@ -295,11 +295,22 @@ int object_read(const ObjectID *id, ObjectType *type_out, void **data_out, size_
         return -1;
     }
 
-    if (payload_len != raw_len - header_len - 1) {
+    size_t actual_payload_len = raw_len - header_len - 1;
+    if (payload_len != actual_payload_len) {
         free(raw);
         return -1;
     }
 
+    uint8_t *payload = malloc(payload_len + 1);
+    if (!payload) {
+        free(raw);
+        return -1;
+    }
+    if (payload_len > 0) memcpy(payload, nul + 1, payload_len);
+    payload[payload_len] = '\0';
+
+    *data_out = payload;
+    *len_out = payload_len;
     free(raw);
-    return -1;
+    return 0;
 }
