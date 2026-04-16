@@ -168,7 +168,20 @@ static int write_tree_level(const Index *index, const char *prefix, ObjectID *id
         dir_name[dir_len] = '\0';
 
         if (tree_find_entry(&tree, dir_name) >= 0) continue;
-        return -1;
+        if (tree.count >= MAX_TREE_ENTRIES) return -1;
+
+        char child_prefix[768];
+        if (snprintf(child_prefix, sizeof(child_prefix), "%s%.*s/", prefix, (int)dir_len, rest) >= (int)sizeof(child_prefix)) {
+            return -1;
+        }
+
+        ObjectID child_id;
+        if (write_tree_level(index, child_prefix, &child_id) != 0) return -1;
+
+        TreeEntry *entry = &tree.entries[tree.count++];
+        entry->mode = MODE_DIR;
+        entry->hash = child_id;
+        snprintf(entry->name, sizeof(entry->name), "%s", dir_name);
     }
 
     void *data = NULL;
