@@ -15,7 +15,12 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <errno.h>
 #include <openssl/evp.h>
+
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
 
 // ─── PROVIDED ────────────────────────────────────────────────────────────────
 
@@ -58,6 +63,15 @@ int object_exists(const ObjectID *id) {
     char path[512];
     object_path(id, path, sizeof(path));
     return access(path, F_OK) == 0;
+}
+
+static const char *object_type_name(ObjectType type) {
+    switch (type) {
+        case OBJ_BLOB:   return "blob";
+        case OBJ_TREE:   return "tree";
+        case OBJ_COMMIT: return "commit";
+        default:         return NULL;
+    }
 }
 
 // ─── TODO: Implement these ──────────────────────────────────────────────────
